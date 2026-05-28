@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拼图玩具店管理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f7fa; color: #333; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        header h1 { font-size: 24px; margin-bottom: 5px; }
+        header p { opacity: 0.9; font-size: 14px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 20px; background: white; padding: 5px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .tab { flex: 1; padding: 12px 20px; border: none; background: transparent; cursor: pointer; font-size: 15px; color: #666; border-radius: 8px; transition: all 0.3s; }
+        .tab.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-weight: 500; }
+        .tab:hover:not(.active) { background: #f0f2f5; }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .card h2 { font-size: 18px; margin-bottom: 15px; color: #333; display: flex; align-items: center; gap: 10px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 13px; color: #666; margin-bottom: 5px; }
+        .form-group input, .form-group select { padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: border 0.3s; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; transition: all 0.3s; font-weight: 500; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-success:hover { background: #38a169; }
+        .btn-danger { background: #f56565; color: white; }
+        .btn-danger:hover { background: #e53e3e; }
+        .btn-warning { background: #ed8936; color: white; }
+        .btn-warning:hover { background: #dd6b20; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+        th { background: #f8f9fa; font-weight: 600; color: #555; }
+        tr:hover { background: #f8f9fa; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .badge-入门 { background: #e6fffa; color: #319795; }
+        .badge-初级 { background: #f0fff4; color: #38a169; }
+        .badge-中级 { background: #fffff0; color: #d69e2e; }
+        .badge-高级 { background: #fff5f5; color: #e53e3e; }
+        .badge-专业 { background: #faf5ff; color: #805ad5; }
+        .badge-low { background: #fed7d7; color: #c53030; }
+        .badge-ok { background: #c6f6d5; color: #22543d; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 12px; text-align: center; }
+        .stat-card:nth-child(2) { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-card:nth-child(3) { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-value { font-size: 28px; font-weight: 700; margin-bottom: 5px; }
+        .stat-label { font-size: 13px; opacity: 0.9; }
+        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 15px; font-size: 14px; }
+        .alert-error { background: #fed7d7; color: #c53030; border: 1px solid #feb2b2; }
+        .alert-success { background: #c6f6d5; color: #22543d; border: 1px solid #9ae6b4; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 12px; padding: 25px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .modal-header h3 { font-size: 18px; }
+        .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
+        .actions { display: flex; gap: 8px; }
+        .price { font-weight: 600; color: #e53e3e; }
+        .empty { text-align: center; padding: 40px; color: #999; }
+        .month-title { font-size: 16px; color: #666; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🧩 拼图玩具店管理系统</h1>
+        <p>商品管理 · 销售记录 · 库存监控</p>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" data-tab="products">商品管理</button>
+            <button class="tab" data-tab="sales">销售管理</button>
+            <button class="tab" data-tab="lowstock">库存预警</button>
+            <button class="tab" data-tab="stats">数据统计</button>
+        </div>
+
+        <div id="message"></div>
+
+        <div id="panel-products" class="panel active">
+            <div class="card">
+                <h2>➕ 添加商品</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>商品名</label>
+                        <input type="text" id="product-name" placeholder="如：星空拼图">
+                    </div>
+                    <div class="form-group">
+                        <label>难度</label>
+                        <select id="product-difficulty">
+                            <option value="入门">入门</option>
+                            <option value="初级">初级</option>
+                            <option value="中级">中级</option>
+                            <option value="高级">高级</option>
+                            <option value="专业">专业</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>片数</label>
+                        <input type="number" id="product-pieces" min="1" placeholder="如：1000">
+                    </div>
+                    <div class="form-group">
+                        <label>价格（元）</label>
+                        <input type="number" id="product-price-yuan" min="0" step="0.01" placeholder="如：99.99">
+                    </div>
+                    <div class="form-group">
+                        <label>库存数量</label>
+                        <input type="number" id="product-stock" min="0" placeholder="如：50">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addProduct()">添加商品</button>
+            </div>
+
+            <div class="card">
+                <h2>📋 商品列表</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>商品名</th>
+                            <th>难度</th>
+                            <th>片数</th>
+                            <th>价格</th>
+                            <th>库存</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="product-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="panel-sales" class="panel">
+            <div class="card">
+                <h2>💰 新增销售</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>选择商品</label>
+                        <select id="sale-product"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>销售数量</label>
+                        <input type="number" id="sale-quantity" min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label>实际售价（元）</label>
+                        <input type="number" id="sale-price-yuan" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>购买者手机号（可选）</label>
+                        <input type="text" id="sale-phone" placeholder="选填">
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="createSale()">确认销售</button>
+            </div>
+
+            <div class="card">
+                <h2>📝 销售记录（最近100条）</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>商品</th>
+                            <th>数量</th>
+                            <th>单价</th>
+                            <th>小计</th>
+                            <th>购买者</th>
+                            <th>时间</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="panel-lowstock" class="panel">
+            <div class="card">
+                <h2>⚠️ 库存预警（少于5件）</h2>
+                <div id="lowstock-list"></div>
+            </div>
+        </div>
+
+        <div id="panel-stats" class="panel">
+            <div class="card">
+                <h2>📊 本月销售统计</h2>
+                <div class="month-title" id="stats-month"></div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-count">0</div>
+                        <div class="stat-label">销售订单数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-quantity">0</div>
+                        <div class="stat-label">销售商品数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-amount">¥0.00</div>
+                        <div class="stat-label">销售总额</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📈 商品销售历史查询</h2>
+                <div class="form-grid" style="max-width: 300px;">
+                    <div class="form-group">
+                        <label>选择商品</label>
+                        <select id="history-product"></select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="showProductHistory()">查询销售历史</button>
+                <div id="product-history"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑商品</h3>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>商品名</label>
+                    <input type="text" id="edit-name">
+                </div>
+                <div class="form-group">
+                    <label>难度</label>
+                    <select id="edit-difficulty">
+                        <option value="入门">入门</option>
+                        <option value="初级">初级</option>
+                        <option value="中级">中级</option>
+                        <option value="高级">高级</option>
+                        <option value="专业">专业</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>片数</label>
+                    <input type="number" id="edit-pieces" min="1">
+                </div>
+                <div class="form-group">
+                    <label>价格（元）</label>
+                    <input type="number" id="edit-price-yuan" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>库存数量</label>
+                    <input type="number" id="edit-stock" min="0">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveEdit()">保存修改</button>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
